@@ -28,20 +28,36 @@
             "dynamicWrapping": true,
             "scaleInDock": 1,
             "scaleInEditor": 1
+        },
+        "real_tile_set_session.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "spr_tileset_sunnysideworld_16px.tsx": {
+            "dynamicWrapping": false
         }
     },
     "last.imagePath": "C:/Users/KarlssonVik/projects/python/akavir/map3",
+    "map.height": 30,
     "map.lastUsedFormat": "tmx",
+    "map.tileHeight": 16,
+    "map.tileWidth": 16,
+    "map.width": 50,
     "openFiles": [
     ],
     "project": "custom_project_tiled_map.tiled-project",
     "property.type": "string",
     "recentFiles": [
+        "real_tile_set_session.tsx",
         "map3_tile_set.tsx",
         "custom_map3.tmx",
         "ergegqergqergqergqe.tsx",
         "custom_sprites_tile_set.tsx"
     ],
     "tileset.lastUsedFormat": "tsx",
-    "tileset.type": 1
+    "tileset.tileSize": {
+        "height": 16,
+        "width": 16
+    },
+    "tileset.type": 0
 }

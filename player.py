@@ -8,14 +8,14 @@ class Player(Sprite):
         self.screen = game.screen
         self.screen_rect = game.screen.get_rect()
         self.player_size = self.settings.tile_size
-        self.image = pygame.image.load('assets\player_with_border.bmp')
+        self.image = pygame.image.load('assets\idle_border.bmp')
         self.rect = self.image.get_rect()
         self.rect.center = self.screen_rect.center
         self.moving_right = False
         self.moving_left = False
         self.moving_up = False
         self.moving_down = False
-        self.speed = 1
+        self.speed = 2
         self.inventory = []
     
     def blitme(self):

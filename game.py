@@ -11,10 +11,10 @@ from pytmx.util_pygame import load_pygame
 
 class Game():
     def __init__(self):
-        self.screen_width = 1024 # 1024/32 = 32
-        self.screen_height = 800 # 800/32 = 25
+        self.screen_width = 800 # 1024/32 = 32
+        self.screen_height = 480 # 800/32 = 25
         self.bg_color = (255,229,204)
-        self.tile_size = 32
+        self.tile_size = 16
         self.base_tile_prop = {
             'id': -1, 'animated': 0, 'collide': 0, 'provide': '', 
             'require': '', 'source': '', 'trans': None, 'width': '32', 
@@ -26,64 +26,125 @@ class Game():
             (self.screen_width, self.screen_height)
         )
         pygame.display.set_caption('Game')
-        #self.map = TileMap(self.settings)
-        self.tmxdata = load_pygame("map3/custom_map3.tmx")
+        self.tmxdata = load_pygame("map3/real_map.tmx")
         self.counter = 0
-        
         self.world_offset = [0,0]
         self.player = Player(self)
-        # p = self.tmxdata.get_tile_properties(0, 19, 2)
-        self.amount_of_layers = 3
 
     def run(self):
         while True:
             self.check_events()
             self.update_player()
-            # self.player.update(self.tmxdata)
-
+            self.counter = self.counter + 1 if self.counter < 60 else 0 
             self.clock.tick(60)
             self.update_screen()
 
     def update_player(self):
-        surrounding = self.get_surrounding_tiles()
-        is_on_edge_x = self.player.rect.x % self.settings.tile_size == 0
-        is_on_edge_y = self.player.rect.y % self.settings.tile_size == 0
-        condition_right = self.player.rect.y / 35 > self.player.rect.y // 35 and surrounding[0]['bottom_right']['collide'] == 1
-        condition_left = self.player.rect.y / 35 > self.player.rect.y // 35 and surrounding[0]['bottom_left']['collide'] == 1
-        condition_up = self.player.rect.x / 35 > self.player.rect.x // 35 and surrounding[0]['top_right']['collide'] == 1
-        condition_down = self.player.rect.x / 35 > self.player.rect.x // 35 and surrounding[0]['bottom_right']['collide'] == 1
-        # left right
-        if is_on_edge_x:
-            if surrounding[0]['right']['collide'] == 1 or condition_right:
-                self.player.moving_right = False
-            if surrounding[0]['left']['collide'] == 1 or condition_left:
-                self.player.moving_left = False
-        # up down
-        if is_on_edge_y:
-            if surrounding[0]['top']['collide'] == 1 or condition_up:
-                self.player.moving_up = False
-            if surrounding[0]['bottom']['collide'] == 1 or condition_down:
-                self.player.moving_down = False
+
+        # center_x = (self.player.rect.x + self.player.player_size // 2) // self.player.player_size
+        center_x = (self.player.rect.x + self.player.player_size // 2) // self.player.player_size
+        center_y = (self.player.rect.y + self.player.player_size // 2) // self.player.player_size
+        # surrounding = self.get_surrounding_collision(center_x, center_y)
+
+        collision = self.try_get_prop(center_x, center_y, 6)['collide']
+        collision_left = self.try_get_prop(center_x - 1, center_y, 6)['collide']
+        collision_down = self.try_get_prop(center_x + 1, center_y + 1, 6)['collide']
+        collision_up = self.try_get_prop(center_x, center_y - 1, 6)['collide']
+        if self.player.moving_right and collision:
+            self.player.moving_right = False
+            self.player.rect.x -= self.player.speed
+        if self.player.moving_left and collision:
+            self.player.moving_left = False
+            self.player.rect.x += self.player.speed
+        if self.player.moving_up and collision:
+            self.player.moving_up = False
+            self.player.rect.y += self.player.speed
+        if self.player.moving_down and collision:
+            self.player.moving_down = False
+            self.player.rect.y -= self.player.speed
+        # if self.player.moving_right and surrounding['right']:
+        #     self.player.moving_right = False
+
+        # # surrounding = self.get_surrounding_tiles()
+        # is_on_edge_x = self.player.rect.x % self.settings.tile_size == 0
+        # is_on_edge_y = self.player.rect.y % self.settings.tile_size == 0
+        # condition_right = False
+        # condition_left = False
+        # condition_up = False
+        # condition_down = False
+        # for i in range(len(self.tmxdata.layers)):
+        #     if is_on_edge_x:
+        #         if surrounding[i]['right']['collide'] == 1 or condition_right:
+        #             self.player.moving_right = False
+        #         if surrounding[i]['left']['collide'] == 1 or condition_left:
+        #             self.player.moving_left = False
+        #     # up down
+        #     if is_on_edge_y:
+        #         if surrounding[i]['top']['collide'] == 1 or condition_up:
+        #             self.player.moving_up = False
+        #         if surrounding[i]['bottom']['collide'] == 1 or condition_down:
+        #             self.player.moving_down = False
         self.player.update()
     
-    # def get_current_tile(self, layer=0):
-    #     x = (self.player.rect.x + self.player.player_size/2) // self.player.player_size
-    #     y = (self.player.rect.y + self.player.player_size/2) // self.player.player_size
-    #     try:
-    #         properties = self.tmxdata.get_tile_properties(x, y, layer)
-    #     except ValueError:
-    #         properties = self.base_tile_prop
-    #     if properties is None:
-    #         properties = self.base_tile_prop
-    #     return properties
+    def get_surrounding_collision(self, x, y):
+        obj = {
+            'top': False,
+            'bottom': False,
+            'left': False,
+            'right': False
+        }
+        for i in range(len(self.tmxdata.layers)):
+            obj = {
+                'top': self.try_get_prop(x, y-1, i)['collide'] == 1,
+                'left': self.try_get_prop(x-1, y, i)['collide'] == 1,
+                'right': self.try_get_prop(x+1, y, i)['collide'] == 1,
+                'bottom': self.try_get_prop(x, y+1, i)['collide'] == 1,
+            }
+        return obj
+
+    def update_player2(self):
+        surrounding = self.get_surrounding_tiles2()
+        is_on_edge_x = self.player.rect.x % self.settings.tile_size == 0
+        is_on_edge_y = self.player.rect.y % self.settings.tile_size == 0
+        condition_right = False
+        condition_left = False
+        condition_up = False
+        condition_down = False
+        for i in range(len(self.tmxdata.layers)):
+            condition_right = self.player.rect.y / 16 > self.player.rect.y // 16 and surrounding[i]['bottom_right']['collide'] == 1
+            condition_left = self.player.rect.y / 16 > self.player.rect.y // 16 and surrounding[i]['bottom_left']['collide'] == 1
+            condition_up = self.player.rect.x / 16 > self.player.rect.x // 16 and surrounding[i]['top_right']['collide'] == 1
+            condition_down = self.player.rect.x / 16 > self.player.rect.x // 16 and surrounding[i]['bottom_right']['collide'] == 1
+
+            if self.player.rect.y / 16 > self.player.rect.y // 16 and surrounding[i]['bottom_right']['collide'] == 1:
+                condition_right = True
+            if self.player.rect.y / 16 > self.player.rect.y // 16 and surrounding[i]['bottom_left']['collide'] == 1:
+                condition_left = True
+            if self.player.rect.x / 16 > self.player.rect.x // 16 and surrounding[i]['top_right']['collide'] == 1:
+                condition_up = True
+            if self.player.rect.x / 16 > self.player.rect.x // 16 and surrounding[i]['bottom_right']['collide'] == 1:
+                condition_down = True
+        # left right
+        for i in range(len(self.tmxdata.layers)):
+            if is_on_edge_x:
+                if surrounding[i]['right']['collide'] == 1 or condition_right:
+                    self.player.moving_right = False
+                if surrounding[i]['left']['collide'] == 1 or condition_left:
+                    self.player.moving_left = False
+            # up down
+            if is_on_edge_y:
+                if surrounding[i]['top']['collide'] == 1 or condition_up:
+                    self.player.moving_up = False
+                if surrounding[i]['bottom']['collide'] == 1 or condition_down:
+                    self.player.moving_down = False
+        self.player.update()
     
-    def get_surrounding_tiles(self):
-        # x = (self.player.rect.x + self.player.player_size / 2) // self.player.player_size
-        # y = (self.player.rect.y + self.player.player_size / 2) // self.player.player_size
+    def get_surrounding_tiles2(self):
+        margin = 10
         x = self.player.rect.x // self.player.player_size
         y = self.player.rect.y // self.player.player_size
         arr = []
-        for i in range(self.amount_of_layers):
+        for i in range(len(self.tmxdata.layers)):
             tile_grid = {
                 'top_left': self.try_get_prop(x-1, y-1, i),
                 'top': self.try_get_prop(x, y-1, i),
@@ -111,41 +172,26 @@ class Game():
 
     def update_screen(self):
         self.screen.fill(self.bg_color)
-        self.blit_all_tiles(self.tmxdata)
+        self.blit_all_tiles(self.tmxdata, 0, 4)
         self.player.blitme()
+        self.blit_all_tiles(self.tmxdata, 5, 6)
         pygame.display.flip()
     
-    def blit_all_tiles(self, tmxdata):
+    def blit_all_tiles(self, tmxdata, start, end):
         for i, layer in enumerate(tmxdata):
-            if i == 0:
-                pass
-                self.blit_map_tile(layer)
-            elif i == 1:
-                self.blit_map_tile(layer)
-            elif i == 2:
-                if self.counter > 30:
+            if i >= start and i <= end:
+                if i == 0:
                     self.blit_map_tile(layer)
-        self.counter = self.counter + 1 if self.counter < 60 else 0
+                if i == 1 and self.counter >= 30:
+                    self.blit_map_tile(layer)
+                elif i > 1:
+                    self.blit_map_tile(layer)
 
     def blit_map_tile(self, layer):
         for tile in layer.tiles():
             x_pixel = tile[0] * self.settings.tile_size + self.world_offset[0]
             y_pixel = tile[1] * self.settings.tile_size + self.world_offset[1]
             self.screen.blit(tile[2], (x_pixel, y_pixel))
-
-
-    # def get_tile_prop(self, tmxdata, x, y):
-    #     world_x = x - self.world_offset[0]
-    #     world_y = y - self.world_offset[1]
-    #     tile_x = world_x // self.settings.tile_size
-    #     tile_y = world_y // self.settings.tile_size
-    #     try:
-    #         properties = tmxdata.get_tile_properties(tile_x, tile_y, 0)
-    #     except ValueError:
-    #         properties = self.base_tile_prop
-    #     if properties is None:
-    #         properties = self.base_tile_prop
-    #     return properties
 
     def check_events(self):
         for event in pygame.event.get():
@@ -157,16 +203,14 @@ class Game():
             if event.type == pygame.QUIT:
                 sys.exit()
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
-                layers = self.get_surrounding_tiles()
-                print(f'layers is: {layers}')
+                center_x = (self.player.rect.x + self.player.player_size // 2) // self.player.player_size
+                center_y = (self.player.rect.y + self.player.player_size // 2) // self.player.player_size
+                surrounding = self.get_surrounding_collision(center_x, center_y)
+                print(surrounding)
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_p:
-                en = (self.player.rect.y + self.player.player_size / 2) // 32
-                tv = self.player.rect.y // 32
-                is_little_above = en > tv
-                en2 = (self.player.rect.y + self.player.player_size / 2) / 32
-                tv2 = self.player.rect.y / 32
-                is_little_below = en2 > en
-                print(f'{en2} - {tv2}')
+                center_x = (self.player.rect.x + self.player.player_size // 2) // self.player.player_size
+                center_y = (self.player.rect.y + self.player.player_size // 2) // self.player.player_size
+                print(f'Player tile position: x={center_x}, y={center_y}')                
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_o:
                 print(self.player.rect.y % self.settings.tile_size)
 
