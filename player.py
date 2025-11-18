@@ -10,7 +10,8 @@ class Player(Sprite):
         self.player_size = self.settings.tile_size
         self.image = pygame.transform.scale(pygame.image.load('assets\idle_border.bmp'), (self.settings.tile_size,self.settings.tile_size))
         self.rect = self.image.get_rect()
-        self.rect.center = self.screen_rect.center
+        self.rect.x = 580
+        self.rect.y= 324
         self.moving_right = False
         self.moving_left = False
         self.moving_up = False

@@ -47,6 +47,31 @@ class Game():
             self.update_screen()
 
     def is_colliding(self, dir):
+        size = self.settings.tile_size
+        x = self.player.rect.x + (size // 2)
+        y = self.player.rect.y + (size // 2)
+        extra = 10
+        pos_x_1 = (x - extra) // size
+        pos_x_2 = (x + extra) // size
+        pos_y_1 = (y - extra) // size
+        pos_y_2 = (y + extra) // size
+        collision = False
+        if dir == 'right':
+            pos_x_1 = (x + extra) // size
+        if dir == 'left':
+            pos_x_2 = (x - extra) // size
+        if dir == 'down':
+            pos_y_1 = (y + extra) // size
+        if dir == 'up':
+            pos_y_2 = (y - extra) // size
+        for i in range(len(self.tmxdata.layers)):
+            if self.try_get_prop(pos_x_1, pos_y_1, i)['collide'] == 1:
+                collision = True
+            if self.try_get_prop(pos_x_2, pos_y_2, i)['collide'] == 1:
+                collision = True
+        return collision
+
+    def is_colliding2(self, dir):
         pos_x = self.player.rect.x
         pos_y = self.player.rect.y
         size = self.settings.tile_size
