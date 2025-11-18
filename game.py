@@ -98,13 +98,17 @@ class Game():
         return collision
         
     def update_player(self):
-        if self.is_colliding('right'):
+        if self.player.moving_right and self.is_colliding('right'):
+           self.player.rect.x -= self.player.speed
            self.player.moving_right = False
-        if self.is_colliding('left'):
+        if self.player.moving_left and self.is_colliding('left'):
+           self.player.rect.x += self.player.speed
            self.player.moving_left = False
-        if self.is_colliding('up'):
+        if self.player.moving_up and self.is_colliding('up'):
+           self.player.rect.y += self.player.speed
            self.player.moving_up = False
-        if self.is_colliding('down'):
+        if self.player.moving_down and self.is_colliding('down'):
+           self.player.rect.y -= self.player.speed
            self.player.moving_down = False
         self.player.update()
     
@@ -126,9 +130,12 @@ class Game():
         pygame.display.flip()
     
     def blit_all_overlay(self):
+        y_axe = self.player.rect.y // self.tile_size
+        x_axe = self.player.rect.x // self.tile_size
         for i, layer in enumerate(self.tmxdata):
             for tile in layer.tiles():
-                if i > 4 and tile[1] * self.settings.tile_size > self.player.rect.y:
+                is_close_x = x_axe == tile[0] or x_axe + 1 == tile[0] or y_axe == tile[0] or y_axe + 1 == tile[0]
+                if i > 4 and tile[1] * self.settings.tile_size > self.player.rect.y and is_close_x:
                     x_pixel = tile[0] * self.settings.tile_size + self.world_offset[0]
                     y_pixel = tile[1] * self.settings.tile_size + self.world_offset[1]
                     self.screen.blit(pygame.transform.scale(tile[2], (32, 32)), (x_pixel, y_pixel))
