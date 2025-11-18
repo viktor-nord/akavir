@@ -46,7 +46,7 @@
     "openFiles": [
     ],
     "project": "custom_project_tiled_map.tiled-project",
-    "property.type": "string",
+    "property.type": "int",
     "recentFiles": [
         "real_tile_set_session.tsx",
         "map3_tile_set.tsx",

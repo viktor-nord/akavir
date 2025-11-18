@@ -1,6 +1,6 @@
 class Settings():
     def __init__(self):
-        self.screen_width = 800 # 1024/32 = 32
-        self.screen_height = 480 # 800/32 = 25
+        self.screen_width = 800 * 2 # 1024/32 = 32
+        self.screen_height = 480 * 2 # 800/32 = 25
         self.bg_color = (255,229,204)        
-        self.tile_size = 16
+        self.tile_size = 16 * 2
